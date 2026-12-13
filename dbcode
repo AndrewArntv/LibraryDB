@@ -1,0 +1,88 @@
+Table LIBRARY_MEMBER {
+  member_id int [pk, increment]
+  first_name varchar(100) [not null]
+  last_name varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  phone varchar(20)
+  registration_date date [not null]
+  branch_id int [not null]
+}
+
+Table BOOK {
+  isbn varchar(13) [pk]
+  title varchar(255) [not null]
+  publisher varchar(150)
+  publication_year smallint
+  category varchar(100)
+}
+
+Table AUTHOR {
+  author_id int [pk, increment]
+  name varchar(200) [not null]
+  birth_year smallint
+  nationality varchar(100)
+}
+
+Table LIBRARY_BRANCH {
+  branch_id int [pk, increment]
+  branch_name varchar(150) [not null]
+  address varchar(255) [not null]
+  phone varchar(20)
+  librarian_id int [not null, unique]
+}
+
+Table LIBRARIAN {
+  librarian_id int [pk, increment]
+  first_name varchar(100) [not null]
+  last_name varchar(100) [not null]
+  email varchar(255) [not null, unique]
+  hire_date date [not null]
+}
+
+Table AUTHOR_BOOK {
+  author_id int [not null]
+  isbn varchar(13) [not null]
+  author_order smallint [not null]
+
+  indexes {
+    (author_id, isbn) [pk]
+    (isbn, author_order) [unique]
+  }
+}
+
+Table BORROWING {
+  borrow_id int [pk, increment]
+  member_id int [not null]
+  isbn varchar(13) [not null]
+  borrow_date date [not null]
+  due_date date [not null]
+  return_date date
+
+  indexes {
+    (member_id, borrow_date)
+    (isbn, borrow_date)
+  }
+}
+
+Table BRANCH_BOOK {
+  branch_id int [not null]
+  isbn varchar(13) [not null]
+  quantity int [not null, default: 0]
+
+  indexes {
+    (branch_id, isbn) [pk]
+  }
+}
+
+Ref: LIBRARY_BRANCH.branch_id < LIBRARY_MEMBER.branch_id
+
+Ref: AUTHOR.author_id < AUTHOR_BOOK.author_id
+Ref: BOOK.isbn < AUTHOR_BOOK.isbn
+
+Ref: LIBRARY_MEMBER.member_id < BORROWING.member_id
+Ref: BOOK.isbn < BORROWING.isbn
+
+Ref: LIBRARY_BRANCH.branch_id < BRANCH_BOOK.branch_id
+Ref: BOOK.isbn < BRANCH_BOOK.isbn
+
+Ref: LIBRARIAN.librarian_id - LIBRARY_BRANCH.librarian_id
